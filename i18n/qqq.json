@@ -1,0 +1,9 @@
+{
+	"@metadata": {
+		"authors": [
+			"Luka Simić"
+		]
+	},
+	"filecachebuster": "{{name}}",
+	"filecachebuster-desc": "{{desc|name=FileCachebuster|url=https://www.mediawiki.org/wiki/Extension:FileCachebuster}}"
+}

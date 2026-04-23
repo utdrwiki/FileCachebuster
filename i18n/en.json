@@ -1,0 +1,9 @@
+{
+	"@metadata": {
+		"authors": [
+			"Luka Simić"
+		]
+	},
+	"filecachebuster": "File Cachebuster",
+	"filecachebuster-desc": "Adds query parameters to file URLs to force browsers to load the latest version of files."
+}

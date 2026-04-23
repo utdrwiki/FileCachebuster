@@ -1,0 +1,30 @@
+{
+	"name": "FileCachebuster",
+	"namemsg": "filecachebuster",
+	"author": [
+		"Luka Simić"
+	],
+	"url": "https://www.mediawiki.org/wiki/Special:MyLanguage/Extension:FileCachebuster",
+	"descriptionmsg": "filecachebuster-desc",
+	"license-name": "GPL-2.0-or-later",
+	"type": "other",
+	"requires": {
+		"MediaWiki": ">= 1.45.0"
+	},
+	"AutoloadNamespaces": {
+		"MediaWiki\\Extension\\FileCachebuster\\": "src/"
+	},
+	"TestAutoloadNamespaces": {
+		"MediaWiki\\Extension\\FileCachebuster\\Tests\\": "tests/phpunit/",
+		"MediaWiki\\Extension\\FileCachebuster\\Tests\\Integration": "tests/phpunit/integration/"
+	},
+	"config_prefix": "wgFileCachebuster",
+	"config": {
+	},
+	"MessagesDirs": {
+		"FileCachebuster": [
+			"i18n"
+		]
+	},
+	"manifest_version": 2
+}
