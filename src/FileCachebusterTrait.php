@@ -12,7 +12,7 @@ namespace MediaWiki\Extension\FileCachebuster;
 
 trait FileCachebusterTrait {
 	/**
-	 * @return string
+	 * @return string|false
 	 */
 	abstract public function getSha1();
 
@@ -29,8 +29,12 @@ trait FileCachebusterTrait {
 	 * @return string URL with the cache buster query parameter added
 	 */
 	private function addCacheBuster( string $url ): string {
+		$sha1 = $this->getSha1();
+		if ( !$sha1 ) {
+			return $url;
+		}
 		$query = [
-			'cb' => substr( $this->getSha1(), 0, 6 ),
+			'cb' => substr( $sha1, 0, 6 ),
 		];
 		if ( version_compare( MW_VERSION, '1.46.0', '<' ) ) {
 			// Before T419458, the mw.util.parseImageUrl function incorrectly
