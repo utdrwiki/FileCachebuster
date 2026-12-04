@@ -28,6 +28,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           extensions: mbstring, intl, ast
+          coverage: xdebug
           tools: composer
 
       - name: Check out MediaWiki
@@ -73,5 +74,10 @@ jobs:
 
       - name: Run PHPUnit
         run: |
-          composer phpunit:config
-          composer phpunit:entrypoint -- --group FileCachebuster
+          XDEBUG_MODE=coverage composer phpunit:entrypoint -- \
+            --no-configuration \
+            --bootstrap tests/phpunit/bootstrap.php \
+            --coverage-filter extensions/FileCachebuster/src \
+            --group FileCachebuster \
+            extensions/FileCachebuster/tests/phpunit/integration \
+            --coverage-text
