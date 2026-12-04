@@ -1,0 +1,77 @@
+name: Lint and test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: "PHPUnit: MW ${{ matrix.mw }}, PHP ${{ matrix.php }}"
+
+    strategy:
+      matrix:
+        include:
+          - mw: 'REL1_47'
+            php: 8.4
+          - mw: 'master'
+            php: 8.4
+
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: mediawiki
+
+    steps:
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, intl, ast
+          tools: composer
+
+      - name: Check out MediaWiki
+        uses: actions/checkout@v4
+        with:
+          repository: wikimedia/mediawiki
+          ref: ${{ matrix.mw }}
+          path: mediawiki
+          submodules: recursive
+
+      - name: Composer update (MediaWiki)
+        run: composer update
+
+      - name: Install the wiki
+        run: maintenance/run install --dbtype sqlite --dbuser root --dbname mw --dbpath "$(pwd)" --pass AdminPassword WikiName AdminUser
+
+      - name: Check out FileCachebuster
+        uses: actions/checkout@v4
+        with:
+          path: mediawiki/extensions/FileCachebuster
+
+      - name: Composer update (extension)
+        working-directory: mediawiki/extensions/FileCachebuster
+        run: composer update
+
+      - name: Configure the wiki
+        run: |
+          cat >> LocalSettings.php <<'EOF'
+          $wgShowExceptionDetails = true;
+          $wgDevelopmentWarnings = true;
+          $wgShowDBErrorBacktrace = true;
+          wfLoadExtension( 'FileCachebuster' );
+          EOF
+
+      - name: Run update.php
+        run: maintenance/run update --quick
+
+      - name: Run extension checks
+        working-directory: mediawiki/extensions/FileCachebuster
+        run: |
+          composer test
+          composer phan
+
+      - name: Run PHPUnit
+        run: |
+          composer phpunit:config
+          composer phpunit:entrypoint -- --group FileCachebuster
